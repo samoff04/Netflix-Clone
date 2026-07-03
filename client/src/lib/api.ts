@@ -3,17 +3,34 @@ import { supabase } from "./supabase";
 import type { OmdbMovie, OmdbSearchResult, MovieCategory, WatchlistItem, ContinueItem } from "@/types/movie";
 import type { UserProfile } from "@/types/user";
 
-const http = axios.create({ baseURL: "/api", timeout: 10000 });
+const http = axios.create({
+  baseURL: "/api",
+  timeout: 15000,
+});
 
 http.interceptors.request.use(async (config) => {
-  const { data: { session } } = await supabase.auth.getSession();
-  if (session?.access_token) config.headers.Authorization = `Bearer ${session.access_token}`;
+  try {
+    const { data: { session } } = await supabase.auth.getSession();
+    if (session?.access_token) {
+      config.headers.Authorization = `Bearer ${session.access_token}`;
+    } else {
+      const { data: { session: refreshed } } = await supabase.auth.refreshSession();
+      if (refreshed?.access_token) {
+        config.headers.Authorization = `Bearer ${refreshed.access_token}`;
+      }
+    }
+  } catch (e) {
+    console.error("Auth token error:", e);
+  }
   return config;
 });
 
 http.interceptors.response.use(
   (r) => r,
-  (e) => Promise.reject(new Error(e.response?.data?.message ?? e.message ?? "Request failed"))
+  (e) => {
+    console.error("API error:", e.response?.status, e.response?.data);
+    return Promise.reject(new Error(e.response?.data?.message ?? e.message ?? "Request failed"));
+  }
 );
 
 export const moviesApi = {

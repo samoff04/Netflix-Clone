@@ -33,7 +33,17 @@ A production-ready full-stack Netflix-inspired streaming platform built with Rea
 
 ## Overview
 
-![alt text](demo.png)
+![alt text](docs/image-4.png)
+---
+![alt text](docs/image-5.png)
+---
+![alt text](docs/image.png)
+---
+![alt text](docs/image-1.png)
+---
+![alt text](docs/image-2.png)
+---
+![alt text](docs/image-3.png)
 
 ---
 
